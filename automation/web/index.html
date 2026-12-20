@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>میز فروش و پشتیبانی پیتای</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="brand">پیتای</p>
+      <h1>میز فروش و پشتیبانی</h1>
+      <p>پیام مشتری را ثبت کنید و پیش‌نویس پاسخ را بررسی کنید.</p>
+    </header>
+    <form id="intake">
+      <label for="token">توکن اپراتور <span>در حالت دمو اختیاری</span></label>
+      <input id="token" type="password" autocomplete="off">
+      <label for="message">پیام مشتری</label>
+      <textarea id="message" rows="3" minlength="3" maxlength="1500" required
+        placeholder="برای فروشگاهم ۲۰ بسته ۵۰۰ گرمی می‌خوام. عمده هم می‌فروشید؟"></textarea>
+      <button type="submit">ساخت پیش‌نویس</button>
+    </form>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <section aria-labelledby="queue-title">
+      <div class="section-header">
+        <h2 id="queue-title">درخواست‌ها</h2>
+        <button id="refresh" type="button" class="secondary">به‌روزرسانی</button>
+      </div>
+      <div id="queue"></div>
+    </section>
+  </main>
+</body>
+</html>
