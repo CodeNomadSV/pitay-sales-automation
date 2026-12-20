@@ -1,0 +1,119 @@
+{
+  "name": "Pitay multi-agent intake",
+  "nodes": [
+    {
+      "name": "Receive Customer Message",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "6c3a3741-1666-4089-8b0d-94f26c28b224",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pitay-intake",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "f623fda5-c822-433d-bec0-554aba94358b"
+    },
+    {
+      "name": "Process Intake",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8001/api/v1/events",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event_id: $json.body.event_id, message: $json.body.message, source: \"n8n\" }) }}",
+        "options": {
+          "timeout": 50000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "onError": "continueErrorOutput",
+      "id": "e1e51bc5-6930-4975-b880-4be93b673d81"
+    },
+    {
+      "name": "Return Case",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        530,
+        -90
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode }}"
+        }
+      },
+      "id": "d5fc8ec5-3ea4-4648-9c7a-bf9d2ee13454"
+    },
+    {
+      "name": "Return Service Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        530,
+        90
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"detail\":\"The Pitay intake service could not be reached.\"}",
+        "options": {
+          "responseCode": 503
+        }
+      },
+      "id": "e8617aa8-f50f-457b-a682-3850968a3be7"
+    }
+  ],
+  "connections": {
+    "Receive Customer Message": {
+      "main": [
+        [
+          {
+            "node": "Process Intake",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Intake": {
+      "main": [
+        [
+          {
+            "node": "Return Case",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Service Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
